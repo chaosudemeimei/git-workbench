@@ -1,0 +1,57 @@
+{
+  "views": {
+    "branchwork": [
+      { "type": "webview", "id": "branchwork.composer", "name": "Commit", "visibility": "visible", "contextualTitle": "Git Workbench: Commit" },
+      { "id": "branchwork.changes", "name": "Changes by Repository", "visibility": "collapsed", "contextualTitle": "Branchwork Changes" },
+      { "id": "branchwork.shelves", "name": "Shelves", "visibility": "collapsed", "contextualTitle": "Branchwork Shelves" }
+    ]
+  },
+  "viewsWelcome": [
+    { "view": "branchwork.changes", "contents": "No workspace Git worktrees. Open a local worktree or [select a repository](command:branchwork.selectRepository)." },
+    { "view": "branchwork.shelves", "contents": "No Branchwork shelves. Shelve checked files or changes from all changelists. Ordinary Git stashes are not shown." }
+  ],
+  "configuration": {
+    "properties": {
+      "branchwork.language": { "type": "string", "enum": ["auto", "en", "zh-cn"], "enumDescriptions": ["Follow the editor display language", "English", "简体中文"], "default": "auto", "scope": "window", "description": "Language of the Git Workbench commit form. Command and view names follow the editor display language (Configure Display Language)." },
+      "branchwork.commit.presentation": { "type": "string", "enum": ["sidebar", "dialog"], "default": "sidebar", "scope": "window", "description": "Where Commit Checked Files opens the commit composer. Open Commit Dialog always opens a separate form." }
+    }
+  },
+  "commands": [
+    { "command": "branchwork.toggleChangesLayout", "category": "Branchwork", "title": "Toggle Changes Layout (Flat List / Directory Tree)", "icon": "$(list-tree)" },
+    { "command": "branchwork.activateCommitRepository", "category": "Branchwork", "title": "Use Worktree for Commit", "icon": "$(target)" },
+    { "command": "branchwork.openWorkingDiff", "category": "Branchwork", "title": "Open Working Diff", "icon": "$(diff)" },
+    { "command": "branchwork.revertLocalChanges", "category": "Branchwork", "title": "Revert Local Changes…", "icon": "$(discard)" },
+    { "command": "branchwork.addToGitignore", "category": "Branchwork", "title": "Add to .gitignore…", "icon": "$(exclude)" },
+    { "command": "branchwork.commit", "category": "Branchwork", "title": "Commit… (Focus Commit Form)", "icon": "$(check)" },
+    { "command": "branchwork.openCommitDialog", "category": "Branchwork", "title": "Open Commit Dialog… (Editor Tab)", "icon": "$(link-external)" },
+    { "command": "branchwork.createChangelist", "category": "Branchwork", "title": "Create Changelist…", "icon": "$(add)" },
+    { "command": "branchwork.switchChangelist", "category": "Branchwork", "title": "Switch Changelist…", "icon": "$(list-selection)" },
+    { "command": "branchwork.moveToChangelist", "category": "Branchwork", "title": "Move to Changelist…", "icon": "$(arrow-swap)" },
+    { "command": "branchwork.shelveSelected", "category": "Branchwork", "title": "Shelve Checked Files…", "icon": "$(archive)" },
+    { "command": "branchwork.shelveAll", "category": "Branchwork", "title": "Shelve All Changelists…", "icon": "$(archive)" },
+    { "command": "branchwork.restoreShelf", "category": "Branchwork", "title": "Restore Shelf (Keep Copy)…", "icon": "$(discard)" },
+    { "command": "branchwork.deleteShelf", "category": "Branchwork", "title": "Delete Shelf…", "icon": "$(trash)" }
+  ],
+  "menus": {
+    "view/title": [
+      { "command": "branchwork.commit", "when": "view == branchwork.changes", "group": "navigation@1" },
+      { "command": "branchwork.switchChangelist", "when": "view == branchwork.changes", "group": "navigation@2" },
+      { "command": "branchwork.toggleChangesLayout", "when": "view == branchwork.changes", "group": "navigation@3" },
+      { "command": "branchwork.openCommitDialog", "when": "view == branchwork.changes || view == branchwork.composer", "group": "1_commit" },
+      { "command": "branchwork.createChangelist", "when": "view == branchwork.changes", "group": "1_lists@1" },
+      { "command": "branchwork.moveToChangelist", "when": "view == branchwork.changes", "group": "1_lists@2" },
+      { "command": "branchwork.shelveSelected", "when": "view == branchwork.changes", "group": "2_shelves@1" },
+      { "command": "branchwork.shelveAll", "when": "view == branchwork.changes || view == branchwork.shelves", "group": "2_shelves@2" }
+    ],
+    "view/item/context": [
+      { "command": "branchwork.activateCommitRepository", "when": "view == branchwork.changes && viewItem == branchworkWorktree", "group": "inline" },
+      { "command": "branchwork.activateCommitRepository", "when": "view == branchwork.changes && viewItem == branchworkWorktree", "group": "navigation" },
+      { "command": "branchwork.openWorkingDiff", "when": "view == branchwork.changes && viewItem =~ /^branchworkFile/", "group": "navigation" },
+      { "command": "branchwork.revertLocalChanges", "when": "view == branchwork.changes && viewItem == branchworkFileRevertible", "group": "1_files@1" },
+      { "command": "branchwork.addToGitignore", "when": "view == branchwork.changes && viewItem == branchworkFileUntracked", "group": "1_files@2" },
+      { "command": "branchwork.moveToChangelist", "when": "view == branchwork.changes && viewItem =~ /^branchworkFile/", "group": "2_lists" },
+      { "command": "branchwork.restoreShelf", "when": "view == branchwork.shelves && viewItem == branchworkShelf", "group": "inline@1" },
+      { "command": "branchwork.deleteShelf", "when": "view == branchwork.shelves && viewItem == branchworkShelf", "group": "2_manage" }
+    ]
+  }
+}

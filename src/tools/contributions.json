@@ -1,0 +1,8 @@
+{
+  "commands": [
+    { "command": "branchwork.stashes", "title": "Git Stashes…", "category": "Branchwork", "enablement": "isWorkspaceTrusted && branchwork.hasRepo" },
+    { "command": "branchwork.worktrees", "title": "List Git Worktrees…", "category": "Branchwork", "enablement": "isWorkspaceTrusted && branchwork.hasRepo" },
+    { "command": "branchwork.createTag", "title": "Create Lightweight Tag at HEAD…", "category": "Branchwork", "enablement": "isWorkspaceTrusted && branchwork.hasRepo" },
+    { "command": "branchwork.clone", "title": "Clone Repository with Git…", "category": "Branchwork", "enablement": "isWorkspaceTrusted" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "commands": [
+    { "command": "branchwork.branches", "title": "Branches…", "category": "Branchwork", "icon": "$(git-branch)" },
+    { "command": "branchwork.newBranch", "title": "New Branch and Switch…", "category": "Branchwork", "icon": "$(git-branch-create)" },
+    { "command": "branchwork.mergeBranch", "title": "Merge into Current Branch…", "category": "Branchwork" },
+    { "command": "branchwork.rebaseBranch", "title": "Rebase Current Branch onto…", "category": "Branchwork" },
+    { "command": "branchwork.updateProject", "title": "Update Project (Fast-Forward Only)…", "category": "Branchwork" },
+    { "command": "branchwork.pull", "title": "Pull (Fast-Forward Only)…", "category": "Branchwork", "icon": "$(repo-pull)" },
+    { "command": "branchwork.fetch", "title": "Fetch Upstream…", "category": "Branchwork", "icon": "$(cloud-download)" },
+    { "command": "branchwork.push", "title": "Push to Upstream…", "category": "Branchwork", "icon": "$(repo-push)" },
+    { "command": "branchwork.gitMenu", "title": "Git Menu…", "category": "Branchwork", "icon": "$(source-control)" }
+  ],
+  "menus": {
+    "view/title": [
+      { "command": "branchwork.gitMenu", "when": "view == branchwork.changes || view == branchwork.composer || view == branchwork.shelves", "group": "navigation@0" }
+    ]
+  }
+}

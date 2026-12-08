@@ -1,0 +1,21 @@
+/* Imported by media/base.css; all selectors are local to the merge webview. */
+.bw-merge { color: var(--vscode-foreground); }
+.bw-merge h1, .bw-merge h2, .bw-merge h3 { margin: .35rem 0; }
+.bw-merge-path, .bw-merge-message { overflow-wrap: anywhere; white-space: pre-wrap; }
+.bw-merge-tools, .bw-merge-hunk, .bw-merge-choices { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.bw-merge-tools { padding-block: .4rem; }
+.bw-merge button { border: 1px solid var(--vscode-contrastBorder, transparent); border-radius: 3px; padding: .35rem .65rem; color: var(--vscode-button-foreground); background: var(--vscode-button-background); cursor: pointer; }
+.bw-merge button:disabled { cursor: default; opacity: .65; }
+.bw-merge :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.bw-merge-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: .65rem; align-items: start; }
+.bw-merge-pane { min-width: 0; border: 1px solid var(--vscode-panel-border, currentColor); border-radius: 4px; padding: .55rem; }
+.bw-merge-pane > p { margin: .4rem 0; }
+.bw-merge-source, .bw-merge-excerpt, .bw-merge-editors { overflow: auto; max-height: 64vh; }
+.bw-merge pre, .bw-merge textarea { font: var(--vscode-editor-font-size, 13px) / 1.4 var(--vscode-editor-font-family, monospace); tab-size: 4; white-space: pre; }
+.bw-merge pre { margin: .4rem 0; }
+.bw-merge-excerpt { max-height: 12rem; border-inline-start: 3px solid var(--vscode-focusBorder); padding-inline-start: .5rem; }
+.bw-merge textarea { box-sizing: border-box; width: 100%; resize: vertical; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-panel-border)); }
+.bw-merge-conflict { border-inline-start: 3px solid var(--vscode-focusBorder); padding: .3rem; }
+.bw-merge-choices { margin-block: .3rem; }
+.bw-merge-message:empty { display: none; }
+@media (max-width: 620px) { .bw-merge-grid { grid-template-columns: 1fr; } .bw-merge-source { max-height: 18vh; } }

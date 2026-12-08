@@ -1,0 +1,38 @@
+.bw-composer { height: calc(100vh - 1rem); min-width: 0; }
+.bw-composer form { height: 100%; display: flex; flex-direction: column; gap: .4rem; }
+.bw-fields { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .35rem; }
+.bw-fields > :not(.bw-files) { flex: none; }
+.bw-composer p { margin: 0; overflow-wrap: anywhere; }
+.bw-heading, .bw-repo, .bw-pages, .bw-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.bw-heading { justify-content: space-between; }
+.bw-version, .bw-context, .bw-empty { color: var(--vscode-descriptionForeground); }
+.bw-heading .bw-link { font-size: .95em; padding: .1rem .2rem; border: 1px solid transparent; color: var(--vscode-textLink-foreground); background: transparent; text-align: left; }
+.bw-link:hover { text-decoration: underline; }
+.bw-repo label, .bw-fields > label, .bw-group summary { font-weight: 600; }
+.bw-repo select { flex: 1; min-width: 5em; max-width: 100%; text-overflow: ellipsis; }
+.bw-files { flex: 1 1 12rem; min-height: 4.8em; overflow: auto; overscroll-behavior: contain; border-block: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder)); }
+.bw-group summary { padding: .2rem; cursor: pointer; overflow-wrap: anywhere; }
+.bw-file { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(4em, auto); gap: .35em; align-items: baseline; padding: .15rem .2rem; cursor: pointer; }
+.bw-file:hover, .bw-file:focus-within { background: var(--vscode-list-hoverBackground); }
+.bw-file input { align-self: start; margin: .16em .1em; accent-color: var(--vscode-focusBorder); }
+.bw-file-name, .bw-file-status { color: inherit; overflow-wrap: anywhere; }
+.bw-file-status { font-size: .9em; max-width: 18em; }
+.bw-file[data-color="charts.blue"] { color: var(--vscode-charts-blue); }
+.bw-file[data-color="charts.green"] { color: var(--vscode-charts-green); }
+.bw-file[data-color="charts.red"] { color: var(--vscode-charts-red); }
+.bw-file[data-color="charts.purple"] { color: var(--vscode-charts-purple); }
+.bw-file[data-color="charts.orange"] { color: var(--vscode-charts-orange); }
+.bw-file[data-color="descriptionForeground"] { color: var(--vscode-descriptionForeground); }
+.bw-file[data-color="editorError.foreground"] { color: var(--vscode-editorError-foreground); }
+.bw-file[data-color="foreground"] { color: var(--vscode-foreground); }
+.bw-pages { padding: .3rem .2rem; }
+.bw-empty { padding: .3rem .2rem; }
+.bw-fields textarea { resize: vertical; box-sizing: border-box; width: 100%; min-height: 3.5em; max-height: 40vh; padding: .35rem; }
+.bw-notice { color: var(--vscode-editorError-foreground); }
+.bw-composer footer { flex: none; display: grid; gap: .35rem; }
+.bw-actions button { min-height: 2em; }
+.bw-actions .primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+@media (max-width: 340px) {
+  .bw-file { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+  .bw-file-status { grid-column: 2; max-width: none; }
+}

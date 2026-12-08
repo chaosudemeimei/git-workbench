@@ -1,0 +1,12 @@
+@import url('./log.css');
+@import url('./merge.css');
+@import url('./commit.css');
+:root { color-scheme: light dark; }
+body { margin: 0; padding: .5rem .75rem; color: var(--vscode-foreground); background: var(--vscode-editor-background); font-family: var(--vscode-font-family, system-ui, sans-serif); font-size: var(--vscode-font-size, 13px); }
+h1,h2,h3 { font-size: 1rem; line-height: 1.45; }
+button,input,select,textarea { font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-panel-border)); border-radius: 3px; }
+button { color: var(--vscode-button-secondaryForeground,var(--vscode-foreground)); background: var(--vscode-button-secondaryBackground,var(--vscode-editor-background)); padding: .2rem .55rem; cursor: pointer; }
+button:disabled { cursor: default; opacity: .6; }
+:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -1px; }
+[hidden] { display: none !important; }
+code,pre { font-family: var(--vscode-editor-font-family,monospace); }

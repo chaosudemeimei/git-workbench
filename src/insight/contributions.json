@@ -1,0 +1,26 @@
+{
+  "commands": [
+    { "command": "branchwork.insight.showCommitDiff", "title": "Open Current Line’s Commit Diff", "category": "Branchwork" },
+    { "command": "branchwork.insight.showLocalHistory", "title": "Show Local History", "category": "Branchwork", "icon": "$(history)" },
+    { "command": "branchwork.insight.restoreSnapshot", "title": "Restore Local History Snapshot…", "category": "Branchwork", "icon": "$(history)" },
+    { "command": "branchwork.insight.toggleInlineBlame", "title": "Toggle Inline Blame", "category": "Branchwork" },
+    { "command": "branchwork.insight.toggleLocalHistory", "title": "Toggle Local History", "category": "Branchwork" }
+  ],
+  "configuration": {
+    "title": "Branchwork: Insight",
+    "properties": {
+      "branchwork.inlineBlame.enabled": { "type": "boolean", "default": true, "scope": "resource", "description": "Show the author and time of the current committed line in a local tracked file." },
+      "branchwork.localHistory.enabled": { "type": "boolean", "default": true, "scope": "resource", "description": "Keep private, local UTF-8 workspace file snapshots on save. Turning history off also disables browsing and restoring; it does not erase existing snapshots." },
+      "branchwork.localHistory.exclude": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource", "description": "Additional literal workspace-relative file or directory paths to exclude (case-insensitive, no globs). Built-in credential, dependency, binary and Git exclusions always apply." },
+      "branchwork.localHistory.maxFileBytes": { "type": "integer", "minimum": 1, "maximum": 4194304, "default": 1048576, "scope": "resource", "description": "Largest UTF-8 text file to snapshot or restore, in bytes." },
+      "branchwork.localHistory.maxVersions": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20, "scope": "resource", "description": "Maximum saved versions per file, enforced on capture and restore backup." },
+      "branchwork.localHistory.maxTotalBytes": { "type": "integer", "minimum": 1, "maximum": 268435456, "default": 33554432, "scope": "window", "description": "Workspace-wide snapshot byte budget. A separate 512-entry ceiling also bounds empty and tiny snapshots." }
+    }
+  },
+  "menus": {
+    "editor/title": [
+      { "command": "branchwork.insight.showLocalHistory", "when": "isWorkspaceTrusted && resourceScheme == file && config.branchwork.localHistory.enabled", "group": "5_branchwork" },
+      { "command": "branchwork.insight.restoreSnapshot", "when": "isWorkspaceTrusted && branchwork.insight.historyComparison", "group": "navigation@8" }
+    ]
+  }
+}

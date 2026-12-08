@@ -1,0 +1,4 @@
+{
+  "version": "0.2.0",
+  "configurations": [{"name":"Branchwork: Extension Development Host","type":"extensionHost","request":"launch","args":["--extensionDevelopmentPath=${workspaceFolder}"],"preLaunchTask":"npm: compile","outFiles":["${workspaceFolder}/out/**/*.js"]}]
+}

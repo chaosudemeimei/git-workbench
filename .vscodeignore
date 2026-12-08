@@ -1,0 +1,17 @@
+**/*
+!package.json
+!package.nls*.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!NOTICE
+!media/**
+!out/src/*.js
+!out/src/branch/**/*.js
+!out/src/commit/**/*.js
+!out/src/insight/**/*.js
+!out/src/log/**/*.js
+!out/src/merge/**/*.js
+!out/src/workbench/**/*.js
+!out/src/tools/**/*.js
+!out/web/*.js

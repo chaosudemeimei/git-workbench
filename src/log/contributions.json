@@ -1,0 +1,18 @@
+{
+  "commands": [
+    { "command": "branchwork.showLog", "title": "Show Git Log", "category": "Branchwork" }
+  ],
+  "configuration": {
+    "properties": {
+      "branchwork.log.openOnStartup": {
+        "type": "boolean", "default": true, "scope": "window",
+        "description": "Reveal Git Log once at startup in a trusted Git workspace, without moving focus from the editor. Turn off to open the Log manually."
+      }
+    }
+  },
+  "views": {
+    "branchwork-history": [
+      { "type": "webview", "id": "branchwork.log", "name": "Git Log" }
+    ]
+  }
+}

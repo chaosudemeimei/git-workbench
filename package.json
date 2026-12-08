@@ -1,0 +1,585 @@
+{
+  "name": "branchwork-git",
+  "displayName": "Branchwork Git Workbench",
+  "description": "IntelliJ IDEA-style Git workbench for VS Code, Cursor and Kiro: checkbox commits without staging, changelists, shelves, commit graph log, interactive rebase, three-way merge, inline blame and local history.",
+  "publisher": "branchwork",
+  "version": "0.4.0",
+  "license": "Apache-2.0",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#3b2a8f",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chaosudemeimei/git-workbench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chaosudemeimei/git-workbench/issues"
+  },
+  "homepage": "https://github.com/chaosudemeimei/git-workbench#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "intellij",
+    "idea",
+    "changelists",
+    "shelf",
+    "commit graph",
+    "interactive rebase",
+    "merge",
+    "blame",
+    "cursor",
+    "kiro"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "manifest": "node scripts/manifest.cjs",
+    "check": "node scripts/manifest.cjs --check && tsc --noEmit -p .",
+    "compile": "node scripts/manifest.cjs --check && tsc -p . && node scripts/build-web.cjs",
+    "lint": "eslint src test",
+    "smoke": "node scripts/host-smoke.cjs",
+    "smoke:launcher": "node --test --test-concurrency=1 test/host/launcherChecks.cjs",
+    "inspect:vsix": "node scripts/inspect-vsix.cjs",
+    "unit": "node scripts/test.cjs",
+    "test": "npm run compile && npm run unit",
+    "vscode:prepublish": "npm run compile",
+    "package": "node scripts/package.cjs",
+    "verify": "npm run check && npm run lint && npm test && npm run package && npm run inspect:vsix"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.11",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "3.6.0",
+    "esbuild": "0.25.12",
+    "eslint": "9.31.0",
+    "typescript-eslint": "8.38.0",
+    "typescript": "5.8.3"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "branchwork",
+          "title": "%branchwork.workbench.title%",
+          "icon": "media/branch.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "branchwork-history",
+          "title": "%branchwork.workbench.title%",
+          "icon": "media/branch.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "branchwork.selectRepository",
+        "title": "%command.branchwork.selectRepository%",
+        "category": "%category.branchwork%",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "branchwork.refresh",
+        "title": "%command.branchwork.refresh%",
+        "category": "%category.branchwork%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "branchwork.toggleChangesLayout",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.toggleChangesLayout%",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "branchwork.activateCommitRepository",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.activateCommitRepository%",
+        "icon": "$(target)"
+      },
+      {
+        "command": "branchwork.openWorkingDiff",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.openWorkingDiff%",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "branchwork.revertLocalChanges",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.revertLocalChanges%",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "branchwork.addToGitignore",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.addToGitignore%",
+        "icon": "$(exclude)"
+      },
+      {
+        "command": "branchwork.commit",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.commit%",
+        "icon": "$(check)"
+      },
+      {
+        "command": "branchwork.openCommitDialog",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.openCommitDialog%",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "branchwork.createChangelist",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.createChangelist%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "branchwork.switchChangelist",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.switchChangelist%",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "branchwork.moveToChangelist",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.moveToChangelist%",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "branchwork.shelveSelected",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.shelveSelected%",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "branchwork.shelveAll",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.shelveAll%",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "branchwork.restoreShelf",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.restoreShelf%",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "branchwork.deleteShelf",
+        "category": "%category.branchwork%",
+        "title": "%command.branchwork.deleteShelf%",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "branchwork.showLog",
+        "title": "%command.branchwork.showLog%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.resolveConflicts",
+        "title": "%command.branchwork.resolveConflicts%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.insight.showCommitDiff",
+        "title": "%command.branchwork.insight.showCommitDiff%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.insight.showLocalHistory",
+        "title": "%command.branchwork.insight.showLocalHistory%",
+        "category": "%category.branchwork%",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchwork.insight.restoreSnapshot",
+        "title": "%command.branchwork.insight.restoreSnapshot%",
+        "category": "%category.branchwork%",
+        "icon": "$(history)"
+      },
+      {
+        "command": "branchwork.insight.toggleInlineBlame",
+        "title": "%command.branchwork.insight.toggleInlineBlame%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.insight.toggleLocalHistory",
+        "title": "%command.branchwork.insight.toggleLocalHistory%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.branches",
+        "title": "%command.branchwork.branches%",
+        "category": "%category.branchwork%",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "branchwork.newBranch",
+        "title": "%command.branchwork.newBranch%",
+        "category": "%category.branchwork%",
+        "icon": "$(git-branch-create)"
+      },
+      {
+        "command": "branchwork.mergeBranch",
+        "title": "%command.branchwork.mergeBranch%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.rebaseBranch",
+        "title": "%command.branchwork.rebaseBranch%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.updateProject",
+        "title": "%command.branchwork.updateProject%",
+        "category": "%category.branchwork%"
+      },
+      {
+        "command": "branchwork.pull",
+        "title": "%command.branchwork.pull%",
+        "category": "%category.branchwork%",
+        "icon": "$(repo-pull)"
+      },
+      {
+        "command": "branchwork.fetch",
+        "title": "%command.branchwork.fetch%",
+        "category": "%category.branchwork%",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "branchwork.push",
+        "title": "%command.branchwork.push%",
+        "category": "%category.branchwork%",
+        "icon": "$(repo-push)"
+      },
+      {
+        "command": "branchwork.gitMenu",
+        "title": "%command.branchwork.gitMenu%",
+        "category": "%category.branchwork%",
+        "icon": "$(source-control)"
+      },
+      {
+        "command": "branchwork.stashes",
+        "title": "%command.branchwork.stashes%",
+        "category": "%category.branchwork%",
+        "enablement": "isWorkspaceTrusted && branchwork.hasRepo"
+      },
+      {
+        "command": "branchwork.worktrees",
+        "title": "%command.branchwork.worktrees%",
+        "category": "%category.branchwork%",
+        "enablement": "isWorkspaceTrusted && branchwork.hasRepo"
+      },
+      {
+        "command": "branchwork.createTag",
+        "title": "%command.branchwork.createTag%",
+        "category": "%category.branchwork%",
+        "enablement": "isWorkspaceTrusted && branchwork.hasRepo"
+      },
+      {
+        "command": "branchwork.clone",
+        "title": "%command.branchwork.clone%",
+        "category": "%category.branchwork%",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "views": {
+      "branchwork": [
+        {
+          "type": "webview",
+          "id": "branchwork.composer",
+          "name": "%view.branchwork.composer.name%",
+          "visibility": "visible",
+          "contextualTitle": "%view.branchwork.composer.title%"
+        },
+        {
+          "id": "branchwork.changes",
+          "name": "%view.branchwork.changes.name%",
+          "visibility": "collapsed",
+          "contextualTitle": "%view.branchwork.changes.title%"
+        },
+        {
+          "id": "branchwork.shelves",
+          "name": "%view.branchwork.shelves.name%",
+          "visibility": "collapsed",
+          "contextualTitle": "%view.branchwork.shelves.title%"
+        }
+      ],
+      "branchwork-history": [
+        {
+          "type": "webview",
+          "id": "branchwork.log",
+          "name": "%view.branchwork.log.name%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "branchwork.changes",
+        "contents": "%welcome.branchwork.changes%"
+      },
+      {
+        "view": "branchwork.shelves",
+        "contents": "%welcome.branchwork.shelves%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "branchwork.selectRepository",
+          "when": "view == branchwork.changes || view == branchwork.log",
+          "group": "navigation@8"
+        },
+        {
+          "command": "branchwork.refresh",
+          "when": "view == branchwork.changes || view == branchwork.shelves",
+          "group": "navigation@9"
+        },
+        {
+          "command": "branchwork.commit",
+          "when": "view == branchwork.changes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "branchwork.switchChangelist",
+          "when": "view == branchwork.changes",
+          "group": "navigation@2"
+        },
+        {
+          "command": "branchwork.toggleChangesLayout",
+          "when": "view == branchwork.changes",
+          "group": "navigation@3"
+        },
+        {
+          "command": "branchwork.openCommitDialog",
+          "when": "view == branchwork.changes || view == branchwork.composer",
+          "group": "1_commit"
+        },
+        {
+          "command": "branchwork.createChangelist",
+          "when": "view == branchwork.changes",
+          "group": "1_lists@1"
+        },
+        {
+          "command": "branchwork.moveToChangelist",
+          "when": "view == branchwork.changes",
+          "group": "1_lists@2"
+        },
+        {
+          "command": "branchwork.shelveSelected",
+          "when": "view == branchwork.changes",
+          "group": "2_shelves@1"
+        },
+        {
+          "command": "branchwork.shelveAll",
+          "when": "view == branchwork.changes || view == branchwork.shelves",
+          "group": "2_shelves@2"
+        },
+        {
+          "command": "branchwork.gitMenu",
+          "when": "view == branchwork.changes || view == branchwork.composer || view == branchwork.shelves",
+          "group": "navigation@0"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "branchwork.activateCommitRepository",
+          "when": "view == branchwork.changes && viewItem == branchworkWorktree",
+          "group": "inline"
+        },
+        {
+          "command": "branchwork.activateCommitRepository",
+          "when": "view == branchwork.changes && viewItem == branchworkWorktree",
+          "group": "navigation"
+        },
+        {
+          "command": "branchwork.openWorkingDiff",
+          "when": "view == branchwork.changes && viewItem =~ /^branchworkFile/",
+          "group": "navigation"
+        },
+        {
+          "command": "branchwork.revertLocalChanges",
+          "when": "view == branchwork.changes && viewItem == branchworkFileRevertible",
+          "group": "1_files@1"
+        },
+        {
+          "command": "branchwork.addToGitignore",
+          "when": "view == branchwork.changes && viewItem == branchworkFileUntracked",
+          "group": "1_files@2"
+        },
+        {
+          "command": "branchwork.moveToChangelist",
+          "when": "view == branchwork.changes && viewItem =~ /^branchworkFile/",
+          "group": "2_lists"
+        },
+        {
+          "command": "branchwork.restoreShelf",
+          "when": "view == branchwork.shelves && viewItem == branchworkShelf",
+          "group": "inline@1"
+        },
+        {
+          "command": "branchwork.deleteShelf",
+          "when": "view == branchwork.shelves && viewItem == branchworkShelf",
+          "group": "2_manage"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "branchwork.insight.showLocalHistory",
+          "when": "isWorkspaceTrusted && resourceScheme == file && config.branchwork.localHistory.enabled",
+          "group": "5_branchwork"
+        },
+        {
+          "command": "branchwork.insight.restoreSnapshot",
+          "when": "isWorkspaceTrusted && branchwork.insight.historyComparison",
+          "group": "navigation@8"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Branchwork Git",
+      "properties": {
+        "branchwork.ideaShortcuts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable IntelliJ-inspired keyboard shortcuts in trusted Git workspaces. Turn off to restore native key chords."
+        },
+        "branchwork.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "zh-cn"
+          ],
+          "enumDescriptions": [
+            "Follow the editor display language",
+            "English",
+            "简体中文"
+          ],
+          "default": "auto",
+          "scope": "window",
+          "description": "Language of the Git Workbench commit form. Command and view names follow the editor display language (Configure Display Language)."
+        },
+        "branchwork.commit.presentation": {
+          "type": "string",
+          "enum": [
+            "sidebar",
+            "dialog"
+          ],
+          "default": "sidebar",
+          "scope": "window",
+          "description": "Where Commit Checked Files opens the commit composer. Open Commit Dialog always opens a separate form."
+        },
+        "branchwork.log.openOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Reveal Git Log once at startup in a trusted Git workspace, without moving focus from the editor. Turn off to open the Log manually."
+        },
+        "branchwork.inlineBlame.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Show the author and time of the current committed line in a local tracked file."
+        },
+        "branchwork.localHistory.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Keep private, local UTF-8 workspace file snapshots on save. Turning history off also disables browsing and restoring; it does not erase existing snapshots."
+        },
+        "branchwork.localHistory.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "description": "Additional literal workspace-relative file or directory paths to exclude (case-insensitive, no globs). Built-in credential, dependency, binary and Git exclusions always apply."
+        },
+        "branchwork.localHistory.maxFileBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304,
+          "default": 1048576,
+          "scope": "resource",
+          "description": "Largest UTF-8 text file to snapshot or restore, in bytes."
+        },
+        "branchwork.localHistory.maxVersions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "scope": "resource",
+          "description": "Maximum saved versions per file, enforced on capture and restore backup."
+        },
+        "branchwork.localHistory.maxTotalBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435456,
+          "default": 33554432,
+          "scope": "window",
+          "description": "Workspace-wide snapshot byte budget. A separate 512-entry ceiling also bounds empty and tiny snapshots."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "branchwork.commit",
+        "key": "ctrl+k",
+        "mac": "cmd+k",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      },
+      {
+        "command": "branchwork.push",
+        "key": "ctrl+shift+k",
+        "mac": "cmd+shift+k",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      },
+      {
+        "command": "branchwork.updateProject",
+        "key": "ctrl+t",
+        "mac": "cmd+t",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      },
+      {
+        "command": "branchwork.showLog",
+        "key": "alt+9",
+        "mac": "cmd+9",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      },
+      {
+        "command": "branchwork.branches",
+        "key": "ctrl+shift+`",
+        "mac": "ctrl+shift+`",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      },
+      {
+        "command": "branchwork.gitMenu",
+        "key": "alt+`",
+        "mac": "ctrl+v",
+        "when": "isWorkspaceTrusted && branchwork.hasRepo && config.branchwork.ideaShortcuts && !terminalFocus && (!inputFocus || editorTextFocus)"
+      }
+    ]
+  }
+}

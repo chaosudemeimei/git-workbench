@@ -1,0 +1,122 @@
+/* Scoped to the History panel. SVG presentation uses classes, not inline CSS. */
+body:has(> #app.bw-log) { padding: 0; }
+#app.bw-log { position: relative; display: flex; flex-direction: column; height: 100vh; min-height: 0; box-sizing: border-box; gap: 4px; padding: 4px 8px; overflow: hidden; }
+.bw-log [hidden] { display: none !important; }
+.bw-log :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--vscode-focusBorder, Highlight); outline-offset: -2px; }
+.bw-log button, .bw-log input, .bw-log select, .bw-log textarea { font: inherit; }
+.bw-log button { cursor: pointer; }
+.bw-log button:disabled { opacity: .65; cursor: default; }
+.bw-log .log-tools, .bw-log .log-recovery, .bw-log .log-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.bw-log .log-filter-bar { flex: none; position: relative; min-width: 0; }
+.bw-log .log-choice-trigger { max-width: min(32ch, 100%); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bw-log .log-field.log-date-choice { flex: 0 1 auto; }
+.bw-log .log-choice-drop { position: absolute; z-index: 4; inset-block-start: 100%; inset-inline-start: 0; box-sizing: border-box; width: min(38rem, 100%); max-height: 46vh; padding: 4px; overflow: auto; border: 1px solid var(--vscode-menu-border, var(--vscode-focusBorder)); background: var(--vscode-menu-background, var(--vscode-editor-background)); color: var(--vscode-menu-foreground, var(--vscode-editor-foreground)); }
+.bw-log .log-choice-drop [role='status'] { padding: 3px 6px; color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
+.bw-log .log-choice-drop button { display: block; width: 100%; text-align: start; overflow-wrap: anywhere; white-space: pre-wrap; color: inherit; background: transparent; border: 1px solid transparent; padding: 3px 6px; }
+.bw-log .log-choice-drop button[aria-checked='true']::before { content: '✓ '; }
+.bw-log .log-choice-drop button:is(:hover,:focus) { color: var(--vscode-menu-selectionForeground); background: var(--vscode-menu-selectionBackground); }
+.bw-log .log-tools { max-height: 44vh; overflow: auto; flex: none; align-items: end; }
+.bw-log .log-field { display: grid; flex: 1 1 12ch; min-width: min(12ch, 100%); gap: 1px; }
+.bw-log .log-field span { color: var(--vscode-descriptionForeground); }
+.bw-log .log-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+.bw-log .log-field:has(input[type='date']) { flex: 0 1 17ch; min-width: min(16ch, 100%); }
+.bw-log .log-tools select { max-width: min(30em, 42vw); }
+.bw-log .log-applied { display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow-x: auto; flex: none; }
+.bw-log .log-applied > * { flex: none; }
+.bw-log .log-applied button { max-width: 35ch; overflow: hidden; text-overflow: ellipsis; padding: 1px 5px; }
+.bw-log .log-applied span { color: var(--vscode-descriptionForeground); }
+.bw-log input[aria-invalid='true'] { border-color: var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground)); }
+.bw-log .log-status, .bw-log .log-alert, .bw-log .log-recovery { overflow-wrap: anywhere; max-height: 5em; overflow: auto; white-space: pre-wrap; }
+.bw-log :is(.log-status,.log-alert,.log-recovery):empty { display: none; }
+.bw-log .log-alert { color: var(--vscode-errorForeground); }
+.bw-log .log-layout { display: grid; grid-template-areas: 'scopes graph details'; grid-template-columns: var(--log-rail-width, clamp(8.5rem, 16vw, 14rem)) minmax(0, 3fr) minmax(13rem, 1.6fr); grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }
+.bw-log.scopes-collapsed { --log-rail-width: 0px; }
+.bw-log .log-scope-select, .bw-log.scopes-collapsed .log-scopes { display: none; }
+.bw-log.scopes-collapsed .log-scope-select { display: block; }
+.bw-log .log-scopes { grid-area: scopes; overflow: auto; min-width: 0; padding-inline-end: 4px; border-inline-end: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder)); }
+.bw-log .log-scopes h2 { font-size: 1em; margin: 4px; }
+.bw-log .log-scopes summary { cursor: pointer; padding: 3px; color: var(--vscode-descriptionForeground); }
+.bw-log .log-scopes summary:focus-visible { outline-offset: -2px; }
+.bw-log .log-scopes button { display: block; width: 100%; text-align: start; padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; background: transparent; border: 1px solid transparent; }
+.bw-log .log-scopes details button { padding-inline-start: 1.3em; }
+.bw-log .log-scopes button:hover { background: var(--vscode-list-hoverBackground); }
+.bw-log .log-scopes button[aria-pressed='true'] { color: var(--vscode-list-activeSelectionForeground); background: var(--vscode-list-activeSelectionBackground); border-inline-start: 3px solid var(--vscode-focusBorder, Highlight); font-weight: 600; }
+.bw-log .log-list { grid-area: graph; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.bw-log .log-scroll { flex: 1; overflow: auto; }
+.bw-log table { width: 100%; border-spacing: 0; border-collapse: separate; font-size: inherit; }
+.bw-log th { position: sticky; top: 0; z-index: 1; background: var(--vscode-panel-background, var(--vscode-editor-background)); text-align: left; }
+.bw-log :is(td,th) { padding: 0 5px; height: 28px; box-sizing: border-box; white-space: nowrap; border: 0; }
+.bw-log td { vertical-align: middle; }
+.bw-log td.log-graph { padding: 0; }
+.bw-log .log-graph svg { display: block; }
+.bw-log .log-line { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.bw-log .log-dot { fill: currentColor; stroke: var(--vscode-panel-background, var(--vscode-editor-background)); stroke-width: 1.2; }
+.bw-log .log-c0 { color: var(--vscode-charts-blue, #3794ff); } .bw-log .log-c1 { color: var(--vscode-charts-orange, #d18616); }
+.bw-log .log-c2 { color: var(--vscode-charts-green, #388a34); } .bw-log .log-c3 { color: var(--vscode-charts-purple, #b180d7); }
+.bw-log .log-c4 { color: var(--vscode-charts-yellow, #cca700); } .bw-log .log-c5 { color: var(--vscode-charts-red, #f14c4c); }
+.bw-log .log-c6 { color: var(--vscode-gitDecoration-addedResourceForeground, #73c991); } .bw-log .log-c7 { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
+.bw-log .log-current { background: var(--vscode-list-inactiveSelectionBackground); color: var(--vscode-list-inactiveSelectionForeground, inherit); }
+.bw-log .log-subject, .bw-log .log-actions, .bw-log .log-files button { color: inherit; background: transparent; border: 1px solid transparent; text-align: left; }
+.bw-log .log-subject { max-width: 44ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.bw-log .log-refs { display: inline-block; vertical-align: middle; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; color: var(--vscode-textLink-foreground); }
+.bw-log .log-footer { padding: 3px 0; justify-content: space-between; }
+.bw-log .log-details { grid-area: details; min-width: 0; min-height: 0; overflow: auto; padding: 0 8px; border-inline-start: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder)); }
+.bw-log .log-details h2 { font-size: 1em; margin: 5px 0; }
+.bw-log .log-details p { margin: 4px 0; overflow-wrap: anywhere; }
+.bw-log .bw-detail { display: grid; gap: .65em; padding: .45em .25em 1em; line-height: 1.45; user-select: text; overflow-wrap: anywhere; }
+.bw-detail-header { display: grid; gap: .25em; }
+.bw-detail-kicker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5em; }
+.bw-detail-kind { font-size: .85em; text-transform: uppercase; letter-spacing: .065em; font-weight: 600; color: var(--vscode-descriptionForeground); }
+.bw-log .bw-detail h2.bw-detail-subject { margin: 0; font-family: var(--vscode-font-family, system-ui), sans-serif; font-size: 1.28em; font-weight: 700; line-height: 1.25; color: var(--vscode-foreground); }
+.bw-log .bw-detail-revision { font-family: var(--vscode-editor-font-family, monospace); font-size: .93em; font-variant-numeric: tabular-nums; color: var(--vscode-textLink-foreground); background: var(--vscode-textCodeBlock-background, transparent); border: 1px solid var(--vscode-panel-border, currentColor); padding: .1em .5em; }
+.bw-detail-body { white-space: pre-wrap; font: inherit; font-size: 1em; line-height: 1.55; color: var(--vscode-editor-foreground); }
+.bw-detail-prefix { font-weight: 600; color: var(--vscode-symbolIcon-functionForeground, var(--vscode-foreground)); }
+.bw-log .bw-detail-mr, .bw-detail-compare { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25em .65em; }
+.bw-detail-key, .bw-detail-directory, .bw-detail-email, .bw-detail-zone { font-size: .92em; color: var(--vscode-descriptionForeground); }
+.bw-detail-reference { font-family: var(--vscode-editor-font-family, monospace); font-size: .94em; color: var(--vscode-foreground); background: var(--vscode-textBlockQuote-background); border-inline-start: 2px solid var(--vscode-textBlockQuote-border, currentColor); padding-inline: .4em; }
+.bw-detail-facts { margin: 0; padding: .55em 0; border-block: 1px solid var(--vscode-panel-border, var(--vscode-contrastBorder, GrayText)); display: grid; grid-template-columns: fit-content(38%) minmax(0,1fr); align-items: baseline; gap: .25em .65em; }
+.bw-detail-facts dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .5em; }
+.bw-detail-author { font-weight: 650; color: var(--vscode-foreground); }
+.bw-detail-time { font-variant-numeric: tabular-nums; }
+.bw-detail-section { font-size: 1.05em; font-weight: 650; margin: 0 0 .4em; }
+.bw-detail-count { margin-inline-start: .5em; padding: .05em .45em; border-radius: .7em; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); font-size: .85em; }
+.bw-detail-compare { margin-block-end: .35em; }
+.bw-detail-compare select { max-width: 100%; font-family: var(--vscode-editor-font-family, monospace); }
+.bw-log .log-files { list-style: none; padding: 0; margin: 0; }
+.bw-log .log-files .bw-detail-file { display: flex; width: 100%; text-align: start; align-items: baseline; gap: .55em; white-space: pre-wrap; padding: .35em .2em; }
+.bw-detail-file[data-status='modified'] { --bw-file-fg: var(--vscode-charts-blue); }
+.bw-detail-file[data-status='added'] { --bw-file-fg: var(--vscode-charts-green); }
+.bw-detail-file[data-status='deleted'] { --bw-file-fg: var(--vscode-descriptionForeground); }
+.bw-detail-file[data-status='renamed'] { --bw-file-fg: var(--vscode-charts-purple); }
+.bw-detail-file[data-status='type'] { --bw-file-fg: var(--vscode-charts-orange); }
+.bw-detail-file[data-status='conflict'] { --bw-file-fg: var(--vscode-editorError-foreground); }
+.bw-detail-badge, .bw-detail-name { color: var(--bw-file-fg, var(--vscode-foreground)); font-weight: 600; }
+.bw-detail-badge { border: 1px solid currentColor; border-radius: 3px; min-width: 1.45em; text-align: center; font-family: var(--vscode-editor-font-family, monospace); font-size: .9em; }
+.bw-detail-path { display: grid; min-width: 0; }
+.bw-detail-name { font-size: 1em; }
+.bw-log .bw-detail-file:hover, .bw-log .bw-detail-file:focus-visible { background: var(--vscode-list-hoverBackground); }
+.bw-log .log-summary .log-subject { font-weight: 550; }
+.bw-log .log-current .log-subject { font-weight: 650; }
+.bw-log .log-list td:nth-child(3), .bw-log .log-list td:nth-child(4) { color: var(--vscode-descriptionForeground); font-size: .94em; }
+.bw-log .log-list td:nth-child(4) { font-variant-numeric: tabular-nums; }
+.bw-log .log-plan { padding-inline-start: 2em; }
+.bw-log .log-plan li { margin: 5px 0; overflow-wrap: anywhere; }
+.bw-log .log-plan textarea { width: 100%; box-sizing: border-box; }
+.bw-log .log-menu { position: absolute; z-index: 3; inset-block-start: 2.8em; inset-inline-end: 1em; display: grid; padding: 4px; max-height: calc(100% - 4em); overflow-y: auto; border: 1px solid var(--vscode-menu-border, var(--vscode-focusBorder)); background: var(--vscode-menu-background, var(--vscode-editor-background)); color: var(--vscode-menu-foreground, var(--vscode-editor-foreground)); }
+.bw-log .log-menu p { margin: 4px; }
+.bw-log .log-menu button { background: transparent; border: 1px solid transparent; color: inherit; text-align: start; padding: 3px 8px; }
+.bw-log .log-menu button:is(:hover,:focus) { color: var(--vscode-menu-selectionForeground); background: var(--vscode-menu-selectionBackground); }
+@media (max-width: 820px) {
+  .bw-log { --log-rail-width: 0px; }
+  .bw-log .log-scopes, .bw-log .log-scope-toggle { display: none; }
+  .bw-log .log-scope-select { display: block; }
+  .bw-log .log-subject { max-width: 30ch; }
+  .bw-log .log-refs { max-width: 18ch; }
+}
+@media (max-width: 580px) {
+  .bw-log .log-layout { grid-template-areas: 'graph' 'details'; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .bw-log .log-details { border-inline-start: none; border-top: 1px solid var(--vscode-panel-border); }
+  .bw-log .log-field { flex-basis: 15ch; }
+  .bw-log .log-tools select { max-width: 80%; }
+  .bw-log :is(td,th):nth-child(3), .bw-log :is(td,th):nth-child(4) { display: none; } /* Author and date remain in commit details. */
+}
