@@ -1,0 +1,72 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please remove private paths, remote URLs and tokens from logs before posting.
+        For security problems use private vulnerability reporting instead (see SECURITY.md).
+  - type: dropdown
+    id: editor
+    attributes:
+      label: Editor
+      options: [VS Code, Cursor, Kiro, Other]
+    validations:
+      required: true
+  - type: input
+    id: editor-version
+    attributes:
+      label: Editor version
+      description: Help → About (e.g. 1.105.1)
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Shown at the top of the Git Workbench commit form, or in the Extensions view
+    validations:
+      required: true
+  - type: input
+    id: git-version
+    attributes:
+      label: Git version
+      description: Output of `git --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a repository with ...
+        2. In Git Workbench → Commit, check ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output channel
+      description: View → Output → "Branchwork Git"
+      render: text
+  - type: checkboxes
+    id: shortcuts
+    attributes:
+      label: Shortcut conflicts
+      options:
+        - label: The problem also happens with `branchwork.ideaShortcuts` set to `false`

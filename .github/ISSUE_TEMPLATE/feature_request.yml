@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement or a missing IntelliJ IDEA Git feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe the workflow, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How does IntelliJ IDEA (or another tool) do it?
+      description: Menu path, shortcut or screenshot, if any.
+  - type: dropdown
+    id: editor
+    attributes:
+      label: Editor you use
+      multiple: true
+      options: [VS Code, Cursor, Kiro, Other]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      desktop_check:
+        description: 'Also load the packaged extension in an isolated VS Code 1.90.2 desktop host (Linux only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run smoke:launcher
+      - name: Package
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run package && npm run inspect:vsix
+      - name: Exercise the VSIX in the minimum supported VS Code
+        if: ${{ matrix.os == 'ubuntu-latest' && github.event_name == 'workflow_dispatch' && inputs.desktop_check }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d "$RUNNER_TEMP/branchwork-editor.XXXXXX")
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 \
+            https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$tmp/editor.tgz"
+          tar -xzf "$tmp/editor.tgz" -C "$tmp"
+          unzip -q dist/*.vsix -d "$tmp/package"
+          xvfb-run -a node scripts/host-smoke.cjs --binary "$tmp/VSCode-linux-x64/code" --extension-dir "$tmp/package/extension" --timeout-ms 180000
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: branchwork-git-vsix
+          path: dist/*.vsix

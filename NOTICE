@@ -1,0 +1,24 @@
+Branchwork Git Workbench
+Copyright 2026 The Branchwork Git Workbench contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This is an independent implementation. It contains no source code, icons or other
+assets copied from the projects below. Their public documentation and interaction
+design were used as references only:
+
+  * IntelliJ IDEA / JetBrains Git integration - interaction model (commit without
+    staging, changelists, shelf, Git log, three-way merge). Not affiliated with or
+    endorsed by JetBrains s.r.o. "IntelliJ IDEA" is a trademark of JetBrains s.r.o.
+  * IdeaGitTool (https://github.com/PGshen/vs-idea-gittool), Apache License 2.0 -
+    reference for an IntelliJ-style Git workflow inside VS Code.
+  * GitLens (https://github.com/gitkraken/vscode-gitlens), MIT License - reference
+    for inline blame and repository insight presentation.
+
+Runtime dependencies: none. The packaged extension ships only its own compiled code.
+Build-time tooling (not redistributed in the .vsix): TypeScript (Apache-2.0),
+esbuild (MIT), ESLint and typescript-eslint (MIT), @vscode/vsce (MIT),
+@types/vscode and @types/node (MIT).
+
+"Visual Studio Code" is a trademark of Microsoft Corporation. "Cursor" and "Kiro" are
+trademarks of their respective owners. This project is not affiliated with them.
