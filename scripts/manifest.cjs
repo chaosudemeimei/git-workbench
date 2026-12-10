@@ -60,7 +60,8 @@ if (missing.length || extra.length) throw Error(`package.nls.zh-cn.json is out o
 const text = JSON.stringify(nls, null, 2) + '\n';
 if (check) {
   if (JSON.stringify(c) !== JSON.stringify(p.contributes)) throw Error('package.json contributions are stale: run npm run manifest');
-  if (fs.readFileSync(nlsFile, 'utf8') !== text) throw Error('package.nls.json is stale: run npm run manifest');
+  // Compare content, not line endings: a checkout may convert LF to CRLF.
+  if (fs.readFileSync(nlsFile, 'utf8').replace(/\r\n/g, '\n') !== text) throw Error('package.nls.json is stale: run npm run manifest');
 } else {
   p.contributes = c; fs.writeFileSync(file, JSON.stringify(p, null, 2) + '\n'); fs.writeFileSync(nlsFile, text);
 }

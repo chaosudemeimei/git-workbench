@@ -114,19 +114,50 @@ for (const kind of ['merge', 'rebase'] as const) test(`${kind} conflicts refresh
   assert.equal(ui.prompts.length, 1); assert.equal(await inProgress(r), kind);
 });
 
-test('rejects dirty index, worktree, untracked paths and ignored files that rebase would overwrite', async t => {
-  const { r, ours } = await fork(t), s = await readBranches(r), ui = new Dialogs(r), op = { kind: 'rebase', ref: ref('topic') } as const;
-  await put(r, 'shared', 'unstaged'); await assert.rejects(changeBranch(s, op, ui), /clean/);
-  await r.run(['add', '--', 'shared']); await assert.rejects(changeBranch(s, op, ui), /clean/); await r.run(['restore', '--source=HEAD', '--staged', '--worktree', '--', 'shared']);
+const stashes = async (r: Repo) => (await r.run(['stash', 'list', '--format=%H'])).split('\n').filter(Boolean).length;
+const exclude = (r: Repo, rules: string) => fs.writeFile(path.join(r.root, '.git', 'info', 'exclude'), rules);
+test('hidden, untracked and ignored files that an operation would overwrite stop it before anything changes', async t => {
+  const { r, ours } = await fork(t), ui = new Dialogs(r), op = { kind: 'rebase', ref: ref('topic') } as const;
   await r.run(['update-index', '--assume-unchanged', '--', 'shared']); await put(r, 'shared', 'hidden edit');
-  assert.equal(await r.run(['status', '--porcelain']), ''); await assert.rejects(changeBranch(s, op, ui), /assume-unchanged/);
+  assert.equal(await r.run(['status', '--porcelain']), ''); await assert.rejects(changeBranch(await readBranches(r), op, ui), /assume-unchanged/);
   assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'hidden edit'); await r.run(['update-index', '--no-assume-unchanged', '--', 'shared']); await r.run(['restore', '--', 'shared']);
-  await put(r, 'untracked', 'keep'); await assert.rejects(changeBranch(s, op, ui), /clean/); await fs.unlink(r.workPath('untracked'));
-  await fs.appendFile(path.join(r.root, '.git', 'info', 'exclude'), '\ntheirs\n'); await put(r, 'theirs', 'ignored but valuable');
-  await assert.rejects(changeBranch(s, op, ui), /ignored/); assert.equal(ui.prompts.length, 0);
-  // Do not silently overwrite ignored files during switch or a divergent merge either.
-  for (const kind of ['switch', 'merge'] as const) await assert.rejects(changeBranch(s, { kind, ref: ref('topic') }, ui));
-  assert.equal(await fs.readFile(r.workPath('theirs'), 'utf8'), 'ignored but valuable'); assert.equal(await oid(r), ours);
+  // 'theirs' is created by topic. An untracked draft at that path must never be overwritten.
+  await put(r, 'theirs', 'my untracked draft');
+  for (const kind of ['rebase', 'merge', 'switch'] as const) await assert.rejects(changeBranch(await readBranches(r), { kind, ref: ref('topic') }, ui), /untracked file.*theirs/);
+  assert.equal(await fs.readFile(r.workPath('theirs'), 'utf8'), 'my untracked draft');
+  await exclude(r, 'theirs\n'); await put(r, 'theirs', 'ignored but valuable');
+  await assert.rejects(changeBranch(await readBranches(r), op, ui), /ignored/);
+  for (const kind of ['switch', 'merge'] as const) await assert.rejects(changeBranch(await readBranches(r), { kind, ref: ref('topic') }, ui));
+  assert.equal(await fs.readFile(r.workPath('theirs'), 'utf8'), 'ignored but valuable'); assert.equal(await oid(r), ours); assert.equal(ui.prompts.length, 0);
+});
+test('unrelated local changes stay in place; tracked changes Git must move are autostashed and re-applied', async t => {
+  const { r, ours, theirs } = await fork(t);
+  // Switch keeps an unrelated edit, and refuses (before any change) when the target would overwrite an edited file.
+  await put(r, 'shared', 'unrelated edit'); await put(r, 'notes.txt', 'untracked notes');
+  const sw = new Dialogs(r); await changeBranch(await readBranches(r), { kind: 'switch', ref: ref('topic') }, sw);
+  assert.deepEqual(await anchor(r), { head: theirs, branch: ref('topic') }); assert.match(sw.prompts[0].detail, /stay as they are/);
+  assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'unrelated edit'); assert.equal(await fs.readFile(r.workPath('notes.txt'), 'utf8'), 'untracked notes');
+  await r.run(['switch', '-q', 'main']); await put(r, 'ours', 'edited on main');
+  await assert.rejects(changeBranch(await readBranches(r), { kind: 'switch', ref: ref('topic') }, sw), /would overwrite your local changes in ours/);
+  assert.equal(await fs.readFile(r.workPath('ours'), 'utf8'), 'edited on main'); await r.run(['restore', '--', 'ours']);
+  // Merge: an unstaged unrelated edit needs no stash and is not committed.
+  const mergeUi = new Dialogs(r); await changeBranch(await readBranches(r), { kind: 'merge', ref: ref('topic') }, mergeUi);
+  assert.deepEqual(await parents(r), [ours, theirs]); assert.doesNotMatch(mergeUi.prompts[0].detail, /autostash/);
+  assert.equal(await r.run(['show', 'HEAD:shared']), 'base'); assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'unrelated edit');
+  assert.equal(await stashes(r), 0);
+});
+test('rebase and a merge with staged work autostash, keep every byte of local work, and leave no stash behind', async t => {
+  const { r, theirs } = await fork(t);
+  await put(r, 'shared', 'staged edit'); await r.run(['add', '--', 'shared']); await put(r, 'notes.txt', 'untracked notes');
+  const rebaseUi = new Dialogs(r); const done = await changeBranch(await readBranches(r), { kind: 'rebase', ref: ref('topic') }, rebaseUi);
+  assert.match(rebaseUi.prompts[0].detail, /autostash/); assert.match(done!, /re-applied/); assert.deepEqual(await parents(r), [theirs]);
+  assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'staged edit'); assert.equal(await fs.readFile(r.workPath('notes.txt'), 'utf8'), 'untracked notes');
+  assert.equal(await r.run(['show', 'HEAD:shared']), 'base'); assert.equal(await stashes(r), 0);
+  const fresh = await fork(t); await put(fresh.r, 'shared', 'staged edit'); await fresh.r.run(['add', '--', 'shared']);
+  const mergeUi = new Dialogs(fresh.r); assert.match((await changeBranch(await readBranches(fresh.r), { kind: 'merge', ref: ref('topic') }, mergeUi))!, /re-applied/);
+  assert.match(mergeUi.prompts[0].detail, /autostash/); assert.deepEqual(await parents(fresh.r), [fresh.ours, fresh.theirs]);
+  assert.equal(await fresh.r.run(['show', 'HEAD:shared']), 'base', 'staged work must not leak into the merge commit');
+  assert.equal(await fs.readFile(fresh.r.workPath('shared'), 'utf8'), 'staged edit'); assert.equal(await stashes(fresh.r), 0);
 });
 test('rebase protects an ignored file that an intermediate replay, but neither tip tree, would introduce', async t => {
   const { r, ours } = await fork(t); await commit(r, 'temporarily tracked', 'transient', 'committed content');
@@ -142,8 +173,13 @@ test('after approval and writer queuing, rechecks selected ref, current branch/c
   await assert.rejects(changeBranch(s, op, moved), /Selected branch changed/); assert.equal(await oid(r), ours); await r.run(['update-ref', ref('topic'), theirs, base]);
   const switched = new Dialogs(r, async () => { await r.run(['switch', '-qc', 'same-commit']); return true; });
   await assert.rejects(changeBranch(s, op, switched), /current branch changed/); assert.deepEqual(await anchor(r), { head: ours, branch: ref('same-commit') }); await r.run(['switch', '-q', 'main']);
-  const dirty = new Dialogs(r); dirty.beforeWrite = () => put(r, 'shared', 'outside edit'); await assert.rejects(changeBranch(s, op, dirty), /clean/);
-  assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'outside edit'); await r.run(['restore', '--', 'shared']);
+  // A file created during the confirmation at a path the merge needs is re-checked inside the write gate.
+  const dirty = new Dialogs(r); dirty.beforeWrite = () => put(r, 'theirs', 'outside draft'); await assert.rejects(changeBranch(s, op, dirty), /untracked file/);
+  assert.equal(await fs.readFile(r.workPath('theirs'), 'utf8'), 'outside draft'); assert.equal(await oid(r), ours); await fs.unlink(r.workPath('theirs'));
+  // An edit that newly needs an autostash after approval needs a fresh review.
+  const staged = new Dialogs(r); staged.beforeWrite = async () => { await put(r, 'shared', 'staged during dialog'); await r.run(['add', '--', 'shared']); };
+  await assert.rejects(changeBranch(s, op, staged), /changed while the confirmation was open/); assert.equal(await oid(r), ours);
+  await r.run(['restore', '--source=HEAD', '--staged', '--worktree', '--', 'shared']);
   const collision = new Dialogs(r, async () => { await r.run(['branch', 'raced', base]); return true; });
   await assert.rejects(changeBranch(s, { kind: 'create', name: 'raced' }, collision), /already exists/); assert.equal(await oid(r, ref('raced')), base);
   const advanced = new Dialogs(r, async () => { await commit(r, 'external advance'); return true; }); await assert.rejects(changeBranch(s, op, advanced), /HEAD or current branch changed/);
@@ -199,6 +235,31 @@ test('Update rejects divergence, reconfigured upstream and changes to the fetche
   const ours = await commit(r, 'diverged client', 'ours'), divergent = new Dialogs(r);
   await assert.rejects(updateProject(await readBranches(r), divergent), /diverged/); assert.deepEqual(divergent.prompts.map(p => p.button), ['Fetch Upstream']);
   assert.deepEqual(await anchor(r), { head: ours, branch: ref('client') }); assert.equal(await oid(r, tracking), tip); assert.equal(await inProgress(r), undefined);
+});
+test('Update Project with local changes: unrelated work stays, staged state included; an untracked file in the way stops it', async t => {
+  const { r, tip } = await upstream(t);
+  await put(r, 'shared', 'local staged'); await r.run(['add', '--', 'shared']); await put(r, 'scratch.txt', 'untracked scratch');
+  const ui = new Dialogs(r); assert.match((await updateProject(await readBranches(r), ui))!, /Fast-forwarded/);
+  assert.match(ui.prompts[1].detail, /stay as they are/); assert.equal(await oid(r), tip);
+  assert.equal((await r.run(['diff', '--cached', '--name-only'])).trim(), 'shared', 'staged work is still staged');
+  assert.equal(await fs.readFile(r.workPath('shared'), 'utf8'), 'local staged'); assert.equal(await fs.readFile(r.workPath('scratch.txt'), 'utf8'), 'untracked scratch');
+  assert.equal(await stashes(r), 0);
+  const blocked = await upstream(t); await put(blocked.r, 'incoming', 'my own file');
+  await assert.rejects(updateProject(await readBranches(blocked.r), new Dialogs(blocked.r)), /untracked file.*incoming/);
+  assert.equal(await oid(blocked.r), blocked.base); assert.equal(await fs.readFile(blocked.r.workPath('incoming'), 'utf8'), 'my own file');
+});
+test('Update Project re-applies an edit to a file the update changes, and keeps a conflicting one safe in the stash', async t => {
+  async function setup(local: string) {
+    const r = await fixture(t); await commit(r, 'base', 'lines', 'one\ntwo\nthree\n');
+    await r.run(['switch', '-qc', 'source']); const next = await commit(r, 'upstream edit', 'lines', 'ONE\ntwo\nthree\n');
+    await r.run(['switch', '-q', 'main']); await r.run(['branch', '--set-upstream-to=source', 'main']); await put(r, 'lines', local); return { r, next };
+  }
+  const clean = await setup('one\ntwo\nTHREE local\n'), ui = new Dialogs(clean.r);
+  assert.match((await updateProject(await readBranches(clean.r), ui))!, /re-applied/); assert.match(ui.prompts[0].detail, /autostash/);
+  assert.equal(await oid(clean.r), clean.next); assert.equal(await fs.readFile(clean.r.workPath('lines'), 'utf8'), 'ONE\ntwo\nTHREE local\n'); assert.equal(await stashes(clean.r), 0);
+  const clash = await setup('one LOCAL\ntwo\nthree\n'), report = await updateProject(await readBranches(clash.r), new Dialogs(clash.r));
+  assert.equal(await oid(clash.r), clash.next); assert.match(report!, /kept in the stash/);
+  assert.equal(await stashes(clash.r), 1); assert.match(await clash.r.run(['show', 'stash@{0}:lines']), /one LOCAL/, 'the local edit is preserved byte for byte');
 });
 test('Update rejects missing upstream and detached HEAD; an expressly configured local branch needs no fetch', async t => {
   const r = await fixture(t), base = await commit(r, 'base'), ui = new Dialogs(r);

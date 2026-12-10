@@ -1,0 +1,4 @@
+# Keep LF on every platform so generated files compare byte-for-byte (Windows runners default to CRLF).
+* text=auto eol=lf
+*.png binary
+*.vsix binary

@@ -21,7 +21,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     steps:
+      - name: Git version
+        run: git --version
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -31,7 +34,9 @@ jobs:
       - run: npm run check
       - run: npm run lint
       - run: npm test
+        timeout-minutes: 25
       - run: npm run smoke:launcher
+        timeout-minutes: 5
       - name: Package
         if: matrix.os == 'ubuntu-latest'
         run: npm run package && npm run inspect:vsix
