@@ -16,7 +16,7 @@ async function fixture(t: TestContext) {
   const r = await createFixture(t); return new Repo(await realpath(r.root), r.gitPath);
 }
 async function privateDir(t: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'branchwork-insight-'));
+  const root = await realpath(await mkdtemp(path.join(tmpdir(), 'branchwork-insight-')));
   t.after(() => cleanup(root));
   return realpath(root);
 }

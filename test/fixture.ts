@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile, mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import { tmpdir } from 'node:os';
 import type { TestContext } from 'node:test';
@@ -19,7 +19,9 @@ export async function cleanup(root: string): Promise<void> {
 
 /** The test runner isolates HOME, Git config and hooks. Never touch the user's checkout. */
 export async function fixture(t: TestContext): Promise<Repo> {
-  const root = await mkdtemp(path.join(tmpdir(), 'branchwork-test-'));
+  // Canonical path: macOS /var is a symlink to /private/var, and Windows runners use 8.3 short names.
+  // The extension discovers repositories by real path, so tests must too.
+  const root = await realpath(await mkdtemp(path.join(tmpdir(), 'branchwork-test-')));
   t.after(() => cleanup(root));
   const repo = new Repo(root); await repo.run(['init', '-q', '-b', 'main']);
   await repo.run(['config','user.name','Test Author']); await repo.run(['config','user.email','author@example.test']);

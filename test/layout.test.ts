@@ -98,7 +98,7 @@ class ReadRepo extends Repo {
   }
 }
 async function readRepo(t: TestContext) {
-  const root = await mkdtemp(path.join(tmpdir(), 'branchwork-preview-'));
+  const root = await realpath(await mkdtemp(path.join(tmpdir(), 'branchwork-preview-')));
   t.after(() => cleanup(root)); return new ReadRepo(await realpath(root));
 }
 

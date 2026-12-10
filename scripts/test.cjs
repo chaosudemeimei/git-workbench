@@ -8,7 +8,8 @@ const only = process.argv.slice(2);
 if (only.some(n => !/^[a-z]+$/i.test(n))) throw Error('Use module basenames only.');
 const files = fs.readdirSync(dir).filter(n => n.endsWith('.test.js') && (!only.length || only.includes(n.split('.')[0]))).sort();
 if (!files.length || only.some(n => !files.includes(n + '.test.js'))) throw Error('No matching compiled tests.');
-const home = fs.mkdtempSync(path.join(os.tmpdir(),'branchwork-run-'));
+// Canonical temp root (macOS /var symlink, Windows 8.3 short names) so fixture paths equal discovered real paths.
+const home = fs.realpathSync.native(fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'branchwork-run-')));
 try {
   const env = {...process.env}; for (const k of Object.keys(env)) if (/^git_/i.test(k)) delete env[k];
   const bareGit = process.platform === 'win32' && path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Git','cmd');

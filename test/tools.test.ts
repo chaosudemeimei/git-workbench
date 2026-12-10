@@ -135,7 +135,7 @@ test('tags are local, explicitly confirmed, lightweight even under signing confi
 });
 
 async function linked(t: TestContext, repo: Repo) {
-  const root = await fs.mkdtemp(path.join(tmpdir(), 'branchwork-test-linked with space-')); t.after(() => cleanup(root));
+  const root = await fs.realpath(await fs.mkdtemp(path.join(tmpdir(), 'branchwork-test-linked with space-'))); t.after(() => cleanup(root));
   await repo.run(['worktree', 'add', '-q', '--detach', root, 'HEAD']); return new Repo(await fs.realpath(root));
 }
 test('worktree porcelain keeps literal paths, detached/bare/locked/prunable states and trust boundaries', async t => {
