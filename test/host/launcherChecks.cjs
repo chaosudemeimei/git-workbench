@@ -80,8 +80,10 @@ if (require.main !== module) {
       ['no-log', /Missing fixture webview/], ['no-history', /Missing saved history/], ['bad-exit', /did not exit cleanly/],
       ['early-exit', /No extension-host sentinel/], ['timeout', /deadline/], ['positive-control', null]]) {
       await t.test(name, async () => {
+        // The Windows supervisor compiles a small C# helper with Add-Type, which can take 20+ s on cold CI runners.
+        const slow = process.platform === 'win32' ? 90000 : 20000;
         const r = cp.spawnSync(process.execPath, ['--require', __filename, launcher, '--binary', binary, '--extension-dir', extension,
-          '--timeout-ms', name === 'timeout' ? '6000' : '20000'], {cwd: checkout, encoding: 'utf8', timeout: 45000,
+          '--timeout-ms', String(name === 'timeout' ? (process.platform === 'win32' ? 45000 : 6000) : slow)], {cwd: checkout, encoding: 'utf8', timeout: slow + 30000,
           env: {...process.env, TEMP: pool, TMP: pool, TMPDIR: pool, FIXTURE_GUI: binary, FIXTURE_EXTENSION: extension, FIXTURE_SUITE: suite,
             FIXTURE_CASE: name, FIXTURE_PIDS: pids, VSCODE_IPC_HOOK_CLI: 'unused', GIT_DIR: 'must-not-inherit', GITHUB_TOKEN: 'dummy',
             SSH_AUTH_SOCK: 'unused', VSCODE_PORTABLE: 'unused'}});
